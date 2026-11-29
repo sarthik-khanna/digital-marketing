@@ -1,11 +1,12 @@
 import type { ServicePage } from "@/lib/service-pages/types";
 import { site } from "@/lib/site";
 import { cn } from "@/lib/utils";
+import { VisitorPhone } from "@/components/visitor-phone";
 import { Accent, Eyebrow, container, h2Class } from "./parts";
 
 /** All answers shown at once (no accordion): heading and contact line on the left, Q&A on the right. */
 export function FaqList({ page }: { page: ServicePage }) {
-  const phone = site.phones[0];
+  const hasPhone = site.phones.length > 0;
 
   return (
     <section aria-labelledby="faq-title" className="py-20 md:py-24">
@@ -15,7 +16,7 @@ export function FaqList({ page }: { page: ServicePage }) {
           <h2 id="faq-title" className={cn(h2Class, "mt-3")}>
             <Accent text="Questions, *answered*" />
           </h2>
-          {(site.email || phone) && (
+          {(site.email || hasPhone) && (
             <p className="mt-5 max-w-sm text-muted-foreground">
               Still unsure?
               {site.email && (
@@ -27,12 +28,16 @@ export function FaqList({ page }: { page: ServicePage }) {
                   </a>
                 </>
               )}
-              {phone && (
+              {hasPhone && (
                 <>
                   {site.email ? " or call " : " Call "}
-                  <a href={`tel:${phone.tel}`} className="text-primary hover:underline">
-                    {phone.display}
-                  </a>
+                  <VisitorPhone>
+                    {(phone) => (
+                      <a href={`tel:${phone.tel}`} className="text-primary hover:underline">
+                        {phone.display}
+                      </a>
+                    )}
+                  </VisitorPhone>
                 </>
               )}
               .

@@ -6,6 +6,7 @@ import { Faq } from "@/components/sections/faq";
 import { Accented } from "@/components/sections/section-heading";
 import { contact } from "@/lib/content";
 import { site } from "@/lib/site";
+import { listedPhones } from "@/lib/visitor-phones";
 
 export const metadata: Metadata = {
   title: "Contact us",
@@ -15,9 +16,16 @@ export const metadata: Metadata = {
 };
 
 // Contact details left empty in site.ts are skipped.
-const details: { icon: typeof IconPhone; label: string; href?: string; country?: string }[] = [
+// Each number carries the visitors it is for (data-audience); see src/lib/visitor-phones.ts.
+const details: { icon: typeof IconPhone; label: string; href?: string; country?: string; audience?: string }[] = [
   { icon: IconMail, label: site.email, href: `mailto:${site.email}` },
-  ...site.phones.map((phone) => ({ icon: IconPhone, label: phone.display, href: `tel:${phone.tel}`, country: phone.country })),
+  ...listedPhones().map(({ phone, audience }) => ({
+    icon: IconPhone,
+    label: phone.display,
+    href: `tel:${phone.tel}`,
+    country: phone.country,
+    audience,
+  })),
   { icon: IconMapPin, label: site.address },
   { icon: IconClock, label: "Replies within one working day" },
 ].filter((detail) => detail.label);
@@ -58,8 +66,8 @@ export default function ContactPage() {
             <p className="mt-6 max-w-md text-lg text-pretty text-muted-foreground">{contact.description}</p>
 
             <ul className="mt-10 grid max-w-md gap-3">
-              {details.map(({ icon: Icon, label, href, country }) => (
-                <li key={label} className="flex items-center gap-3 rounded-2xl border border-border bg-card p-3 pr-4">
+              {details.map(({ icon: Icon, label, href, country, audience }) => (
+                <li key={label} data-audience={audience} className="flex items-center gap-3 rounded-2xl border border-border bg-card p-3 pr-4">
                   <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-secondary text-primary">
                     <Icon className="size-5" aria-hidden="true" />
                   </span>

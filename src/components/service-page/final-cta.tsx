@@ -4,16 +4,20 @@ import { ctaChecks, ctaPhoto, fromRate } from "@/lib/service-pages/shared";
 import type { ServicePage } from "@/lib/service-pages/types";
 import { site } from "@/lib/site";
 import { cn } from "@/lib/utils";
+import { listedPhones } from "@/lib/visitor-phones";
+import { VisitorPhone } from "@/components/visitor-phone";
 import { Accent, PillLink, container } from "./parts";
 
-type Contact = { label: string; value: string; href: string; icon: typeof IconPhone };
+/** `audience`: which visitors see a number (src/lib/visitor-phones.ts); email is for everyone. */
+type Contact = { label: string; value: string; href: string; icon: typeof IconPhone; audience?: string };
 
 function contacts(): Contact[] {
-  const list: Contact[] = site.phones.map((phone) => ({
+  const list: Contact[] = listedPhones().map(({ phone, audience }) => ({
     label: phone.country,
     value: phone.display,
     href: `tel:${phone.tel}`,
     icon: IconPhone,
+    audience,
   }));
   if (site.email) list.push({ label: "Email", value: site.email, href: `mailto:${site.email}`, icon: IconMail });
   return list;
@@ -51,7 +55,6 @@ function Steps({ steps }: { steps: ServicePage["cta"]["steps"] }) {
 /** Closing card: offer, steps and CTAs on the left; Sydney photo with the contact panel on the right. */
 export function FinalCta({ page }: { page: ServicePage }) {
   const { cta } = page;
-  const phone = site.phones[0];
 
   return (
     <section aria-labelledby="cta-title" className="pb-20 md:pb-24">
@@ -71,11 +74,13 @@ export function FinalCta({ page }: { page: ServicePage }) {
             <Steps steps={cta.steps} />
             <div className="mt-8 flex flex-wrap gap-3">
               <PillLink href="#free-audit">Get my free audit</PillLink>
-              {phone && (
-                <PillLink href={`tel:${phone.tel}`} variant="outline">
-                  Call {phone.display}
-                </PillLink>
-              )}
+              <VisitorPhone>
+                {(phone) => (
+                  <PillLink href={`tel:${phone.tel}`} variant="outline">
+                    Call {phone.display}
+                  </PillLink>
+                )}
+              </VisitorPhone>
             </div>
             <ul className="mt-6 flex max-w-sm flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground">
               {ctaChecks.map((check) => (
@@ -105,7 +110,7 @@ export function FinalCta({ page }: { page: ServicePage }) {
               <h3 className="px-1 text-lg font-semibold">Talk to a specialist</h3>
               <ul className="mt-3 space-y-2">
                 {contacts().map((contact) => (
-                  <li key={contact.href}>
+                  <li key={contact.href} data-audience={contact.audience}>
                     <a
                       href={contact.href}
                       className="flex items-center gap-3 rounded-xl border bg-card px-3 py-2.5 transition-colors hover:border-primary/40"

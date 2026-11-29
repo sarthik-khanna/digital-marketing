@@ -1,12 +1,10 @@
-import { site } from "@/lib/site";
+import { VisitorPhone } from "@/components/visitor-phone";
 
 /** Id the navbar looks for (via :has) to sit below this bar. */
 export const ANNOUNCEMENT_ID = "service-announcement";
 
-/** Blue strip above the navbar: the free audit offer and the Australian number. */
+/** Blue strip above the navbar: the free audit offer and the visitor's number (India in India, Australia elsewhere). */
 export function AnnouncementBar({ text }: { text: string }) {
-  const phone = site.phones[0];
-
   return (
     <div
       id={ANNOUNCEMENT_ID}
@@ -15,14 +13,18 @@ export function AnnouncementBar({ text }: { text: string }) {
       <p>
         {text}
         <span className="hidden md:inline"> · reply within one working day</span>
-        {phone && (
-          <span className="hidden sm:inline">
-            {" · "}
-            <a href={`tel:${phone.tel}`} className="underline underline-offset-2 hover:no-underline">
-              {phone.display}
-            </a>
-          </span>
-        )}
+        <span className="hidden sm:inline">
+          <VisitorPhone>
+            {(phone) => (
+              <>
+                {" · "}
+                <a href={`tel:${phone.tel}`} className="underline underline-offset-2 hover:no-underline">
+                  {phone.display}
+                </a>
+              </>
+            )}
+          </VisitorPhone>
+        </span>
       </p>
     </div>
   );

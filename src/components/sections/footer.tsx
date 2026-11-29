@@ -3,6 +3,7 @@ import Link from "next/link";
 import { IconMail, IconMapPin, IconPhone } from "@tabler/icons-react";
 import { services } from "@/lib/services";
 import { site } from "@/lib/site";
+import { listedPhones } from "@/lib/visitor-phones";
 
 const linkClass = "text-muted-foreground transition-colors hover:text-primary";
 
@@ -13,8 +14,15 @@ const credits = [
 ];
 
 // Contact lines left empty in site.ts are skipped.
-const contactLines: { icon: typeof IconPhone; label: string; href?: string; country?: string }[] = [
-  ...site.phones.map((phone) => ({ icon: IconPhone, label: phone.display, href: `tel:${phone.tel}`, country: phone.country })),
+// Each number carries the visitors it is for (data-audience); see src/lib/visitor-phones.ts.
+const contactLines: { icon: typeof IconPhone; label: string; href?: string; country?: string; audience?: string }[] = [
+  ...listedPhones().map(({ phone, audience }) => ({
+    icon: IconPhone,
+    label: phone.display,
+    href: `tel:${phone.tel}`,
+    country: phone.country,
+    audience,
+  })),
   { icon: IconMail, label: site.email, href: `mailto:${site.email}` },
   { icon: IconMapPin, label: site.address },
 ].filter((line) => line.label);
@@ -90,8 +98,8 @@ export function Footer() {
         <div>
           <p className="font-heading text-base">Get in touch</p>
           <ul className="mt-5 space-y-3 text-sm">
-            {contactLines.map(({ icon: Icon, label, href, country }) => (
-              <li key={label} className="flex items-start gap-3">
+            {contactLines.map(({ icon: Icon, label, href, country, audience }) => (
+              <li key={label} data-audience={audience} className="flex items-start gap-3">
                 <Icon className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
                 {href ? (
                   <a href={href} className={`break-all ${linkClass}`}>

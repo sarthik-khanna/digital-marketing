@@ -22,13 +22,25 @@ export const site = {
   email: "seo@techdigitalmarketer.com" as string,
   /**
    * Shown with their country in the footer and on the contact page, in
-   * international format so they dial from any country.
+   * international format so they dial from any country. `code` is the
+   * country's ISO code, used by `phonesByVisitorCountry`.
    */
   phones: [
-    { country: "Australia", display: "+61 435 032 650", tel: "+61435032650" },
-    { country: "India", display: "+91 84373 20135", tel: "+918437320135" },
-    { country: "New Zealand", display: "+64 22 462 8921", tel: "+64224628921" },
-  ] as { country: string; display: string; tel: string }[],
+    { code: "AU", country: "Australia", display: "+61 435 032 650", tel: "+61435032650" },
+    { code: "IN", country: "India", display: "+91 84373 20135", tel: "+918437320135" },
+    { code: "NZ", country: "New Zealand", display: "+64 22 462 8921", tel: "+64224628921" },
+  ] as Phone[],
+  /**
+   * Which numbers a visitor sees, by the country they browse from (src/proxy.ts
+   * and src/lib/visitor-phones.ts). Visitors from India see the Indian number;
+   * everyone else (Australia, New Zealand, the US, the rest of the world) sees
+   * `default`. The first number in a list is the one shown where there is room
+   * for only one. Search engines and visitors without JavaScript see `default`.
+   */
+  phonesByVisitorCountry: {
+    IN: ["IN"],
+    default: ["AU", "NZ"],
+  } as { default: string[] } & Record<string, string[]>,
   address: "" as string,
   /** The logo links home, so the menu leads with the four services. */
   nav: [
@@ -43,6 +55,8 @@ export const site = {
   // TODO: full profile URLs, e.g. https://www.linkedin.com/company/<your-page>. Empty = hidden.
   social: [] as { name: string; href: string }[],
 } as const;
+
+export type Phone = { code: string; country: string; display: string; tel: string };
 
 /** Every indexable route, used by the sitemap. */
 export const routes = [

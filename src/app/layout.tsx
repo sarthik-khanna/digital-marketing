@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Geist, Instrument_Serif, Outfit } from "next/font/google";
 import { MotionProvider } from "@/components/motion-provider";
 import { site } from "@/lib/site";
+import { visitorPhoneCss, visitorPhoneScript } from "@/lib/visitor-phones";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -46,7 +47,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       className={`${geistSans.variable} ${display.variable} ${serif.variable} h-full`}
+      // The script below adds data-visitor-audience before React loads.
+      suppressHydrationWarning
     >
+      <head>
+        {/* Which phone numbers this visitor sees (src/lib/visitor-phones.ts). Runs before first paint. */}
+        <script dangerouslySetInnerHTML={{ __html: visitorPhoneScript }} />
+        <style dangerouslySetInnerHTML={{ __html: visitorPhoneCss }} />
+      </head>
       <body className="flex min-h-full flex-col">
         <a
           href="#main"
