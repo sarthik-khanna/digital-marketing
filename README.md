@@ -14,7 +14,7 @@ npm run build         # production build
 
 An npm-workspaces monorepo: the website is the root app, and `apps/e-sign` is a separate
 Next.js app that the website serves at `/e-sign` (Next.js multi-zones). Clients sign up or
-sign in, choose a Weekly, Monthly or Quarterly plan, then read and e-sign their agreement.
+sign in, choose a 3-month (A$399) or 12-month (A$799) plan, then read and e-sign their agreement.
 The signed PDF is stored, emailed to them, and listed for admins at `/admin/e-sign`.
 
 ```bash

@@ -33,20 +33,27 @@ describe("format", () => {
 });
 
 describe("plans", () => {
-  test("offers weekly, monthly and quarterly plans with prices and services", () => {
+  test("offers a 3-month plan for A$399 and a 12-month plan for A$799", () => {
     assert.deepEqual(
-      plans.map((plan) => plan.id),
-      ["weekly", "monthly", "quarterly"],
+      plans.map((plan) => [plan.id, plan.durationDays, plan.priceCents, plan.currency]),
+      [
+        ["3-months", 90, 39_900, "AUD"],
+        ["12-months", 365, 79_900, "AUD"],
+      ],
     );
-    for (const plan of plans) {
-      assert.ok(plan.priceCents > 0 && Number.isInteger(plan.priceCents));
-      assert.ok(plan.durationDays > 0);
-      assert.ok(plan.services.length > 0);
-    }
+    assert.equal(formatPrice(plans[0].priceCents, plans[0].currency), "A$399");
+    assert.equal(formatPrice(plans[1].priceCents, plans[1].currency), "A$799");
   });
 
-  test("finds a plan by id and ignores unknown ids", () => {
-    assert.equal(getPlan("monthly")?.durationDays, 30);
+  test("the 12-month plan includes more than the 3-month plan", () => {
+    const [short, long] = plans;
+    assert.ok(long.services.length > short.services.length);
+    assert.match(long.services[0], /Everything in the 3 Months plan/);
+  });
+
+  test("finds a plan by id and ignores retired or unknown ids", () => {
+    assert.equal(getPlan("12-months")?.durationDays, 365);
+    assert.equal(getPlan("monthly"), undefined);
     assert.equal(getPlan("yearly"), undefined);
   });
 

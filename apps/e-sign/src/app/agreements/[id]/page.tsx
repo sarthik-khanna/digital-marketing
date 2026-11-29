@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { ArrowLeftIcon, DownloadIcon, ExternalLinkIcon, MailIcon } from "lucide-react";
 import { agreementDocument, agreementStamp } from "@tdm/esign-core/agreement";
 import { formatDateTime } from "@tdm/esign-core/format";
+import { getPlan } from "@tdm/esign-core/plans";
 import { getUserAgreement, type AgreementDetail } from "@tdm/esign-core/store";
 import { emailMyCopy } from "@/app/actions";
 import { AgreementView } from "@/components/agreement-view";
@@ -45,6 +46,8 @@ async function Agreement({ params, searchParams }: PageProps<"/agreements/[id]">
 
   const doc = agreementDocument(agreement);
   const pending = agreement.status === "pending";
+  // A pending agreement for a plan that is no longer offered can't be signed; the client picks a current plan.
+  const retired = pending && !getPlan(agreement.plan_id);
   const notice = typeof email === "string" ? emailNotices[email] : undefined;
 
   return (
@@ -85,8 +88,25 @@ async function Agreement({ params, searchParams }: PageProps<"/agreements/[id]">
             <h2 id="sign-title" className="text-xl font-semibold">
               Sign this agreement
             </h2>
-            <p className="mt-1 mb-5 text-sm text-muted-foreground">Read the agreement, then sign below.</p>
-            <SignForm agreementId={agreement.id} stamp={agreementStamp(agreement)} defaultName={user.name} email={user.email} />
+            {retired ? (
+              <div className="mt-3 space-y-4 text-sm">
+                <p className="text-muted-foreground">
+                  The {agreement.plan_name} plan is no longer offered, so this agreement can&apos;t be signed. Choose
+                  one of the current plans and you&apos;ll get an updated agreement to sign.
+                </p>
+                <Link
+                  href="/plans"
+                  className="flex h-11 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-foreground hover:bg-primary/85"
+                >
+                  See current plans
+                </Link>
+              </div>
+            ) : (
+              <>
+                <p className="mt-1 mb-5 text-sm text-muted-foreground">Read the agreement, then sign below.</p>
+                <SignForm agreementId={agreement.id} stamp={agreementStamp(agreement)} defaultName={user.name} email={user.email} />
+              </>
+            )}
           </aside>
         )}
       </div>

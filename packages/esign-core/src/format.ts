@@ -7,12 +7,12 @@ export function formatMoney(cents: number, currency: string): string {
     .replace(/ /g, " ");
 }
 
-/** 129900, "USD" -> "$1,299" for the plan cards (cents shown only when there are any). */
+/** 39900, "AUD" -> "A$399" for the plan cards (cents shown only when there are any; "$" alone for USD). */
 export function formatPrice(cents: number, currency: string): string {
   return new Intl.NumberFormat("en-US", {
     style: "currency",
     currency,
-    currencyDisplay: "narrowSymbol",
+    currencyDisplay: "symbol",
     minimumFractionDigits: cents % 100 === 0 ? 0 : 2,
   }).format(cents / 100);
 }

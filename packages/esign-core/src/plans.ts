@@ -1,23 +1,24 @@
 /**
- * The three plans offered at /e-sign/plans.
+ * The two plans offered at /e-sign/plans. Prices are for the whole term, in
+ * Australian dollars. The 12-month plan includes everything in the 3-month
+ * plan, plus more.
  *
- * TODO(client): set your real prices and services before going live. The
- * figures below are placeholders. An agreement keeps a copy of its plan from
- * the moment the client chose it, so editing this file never changes an
- * agreement that is already on record.
+ * An agreement keeps a copy of its plan from the moment the client chose it,
+ * so editing this file never changes an agreement that is already on record.
+ * TODO(client): confirm the exact deliverables in each list.
  */
-export type PlanId = "weekly" | "monthly" | "quarterly";
+export type PlanId = "3-months" | "12-months";
 
 export type Plan = {
   id: PlanId;
   name: string;
   /** Length of the agreement once signed. */
   durationDays: number;
-  /** Human form of the duration, e.g. "1 month (30 days)". */
+  /** Human form of the duration, e.g. "3 months (90 days)". */
   durationLabel: string;
   /** Price for the whole term, in cents of `currency`. */
   priceCents: number;
-  /** ISO 4217 code. International clients, so US dollars by default. */
+  /** ISO 4217 code. */
   currency: string;
   description: string;
   /** The SEO and digital marketing services included. Printed in the agreement as Schedule A. */
@@ -27,58 +28,39 @@ export type Plan = {
 
 export const plans: readonly Plan[] = [
   {
-    id: "weekly",
-    name: "Weekly",
-    durationDays: 7,
-    durationLabel: "1 week (7 days)",
-    priceCents: 14_900,
-    currency: "USD",
-    description: "A one-week sprint to fix the basics and see how we work.",
-    services: [
-      "Technical SEO health check of your website",
-      "Google Business Profile review and fixes",
-      "Keyword research for up to 10 priority searches",
-      "On-page optimisation of 1 key page",
-      "Review of one Google Ads or Meta Ads account",
-      "End-of-week summary with next steps",
-    ],
-  },
-  {
-    id: "monthly",
-    name: "Monthly",
-    durationDays: 30,
-    durationLabel: "1 month (30 days)",
-    priceCents: 49_900,
-    currency: "USD",
-    description: "Ongoing SEO plus one paid channel, run and reported every month.",
-    services: [
-      "Full technical SEO audit and fixes",
-      "Keyword tracking for up to 30 searches",
-      "4 new or optimised pages",
-      "Google Business Profile management",
-      "Management of one ad channel: Google Ads or Meta Ads (ad spend billed separately)",
-      "Conversion tracking set-up",
-      "Monthly report and review call",
-    ],
-    popular: true,
-  },
-  {
-    id: "quarterly",
-    name: "Quarterly",
+    id: "3-months",
+    name: "3 Months",
     durationDays: 90,
     durationLabel: "3 months (90 days)",
-    priceCents: 129_900,
-    currency: "USD",
-    description: "A full quarter of SEO, paid media and conversion work.",
+    priceCents: 39_900,
+    currency: "AUD",
+    description: "Fix the foundations and start ranking for your most important searches.",
     services: [
-      "Everything in Monthly, for three months",
-      "Keyword tracking for up to 75 searches",
-      "12 new or optimised pages",
+      "Technical SEO audit and fixes",
+      "Keyword research and tracking for up to 20 searches",
+      "On-page optimisation of your key pages",
+      "Google Business Profile optimisation",
+      "Monthly performance report",
+    ],
+  },
+  {
+    id: "12-months",
+    name: "12 Months",
+    durationDays: 365,
+    durationLabel: "12 months (365 days)",
+    priceCents: 79_900,
+    currency: "AUD",
+    description: "A full year of SEO and paid campaigns, run and reported every month.",
+    services: [
+      "Everything in the 3 Months plan, for a full year",
+      "Keyword tracking for up to 50 searches",
+      "New and refreshed pages from a monthly content plan",
       "Link building and digital PR outreach",
-      "Google Ads and Meta Ads management (ad spend billed separately)",
-      "Landing page and conversion recommendations",
+      "Google Ads or Meta Ads campaign management (ad spend billed separately)",
+      "Conversion tracking set-up",
       "Quarterly strategy review with a dedicated account manager",
     ],
+    popular: true,
   },
 ];
 

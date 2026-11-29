@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "Sign in or create an account" };
 
 const howItWorks = [
   { icon: UserRoundPlusIcon, title: "Create your account", body: "Your name, a username, your email and a password." },
-  { icon: LayoutListIcon, title: "Choose a plan", body: "Weekly, monthly or quarterly, with the services each one includes." },
+  { icon: LayoutListIcon, title: "Choose a plan", body: "3 months or 12 months, with the services each one includes." },
   { icon: FileSignatureIcon, title: "Review and sign", body: "Read the full agreement, then sign it on screen with your finger, mouse or keyboard." },
   { icon: MailCheckIcon, title: "Get your copy", body: "The signed agreement is emailed to you as a PDF, and stays in your account." },
 ];

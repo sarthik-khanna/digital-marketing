@@ -22,14 +22,13 @@ export function PlanCard({ plan, inProgress }: { plan: Plan; inProgress: boolean
           {plan.name}
         </h2>
         {plan.popular && (
-          <span className="rounded-full bg-highlight px-2.5 py-1 text-xs font-semibold text-highlight-foreground">Most popular</span>
+          <span className="rounded-full bg-highlight px-2.5 py-1 text-xs font-semibold text-highlight-foreground">Best value</span>
         )}
       </div>
       <p className={cn("mt-2 text-sm text-pretty", ink ? "text-ink-foreground/75" : "text-muted-foreground")}>{plan.description}</p>
 
       <p className="mt-6">
         <span className="font-heading text-4xl">{formatPrice(plan.priceCents, plan.currency)}</span>
-        <span className={cn("ml-1.5 text-sm", ink ? "text-ink-foreground/75" : "text-muted-foreground")}>{plan.currency}</span>
         <span className={cn("mt-1 block text-sm", ink ? "text-ink-foreground/75" : "text-muted-foreground")}>
           for {plan.durationLabel}
         </span>

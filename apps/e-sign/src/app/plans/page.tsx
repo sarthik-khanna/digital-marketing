@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { ArrowRightIcon } from "lucide-react";
-import { plans } from "@tdm/esign-core/plans";
+import { getPlan, plans } from "@tdm/esign-core/plans";
 import { listUserAgreements } from "@tdm/esign-core/store";
 import type { Agreement } from "@tdm/esign-core/types";
 import { isMissingTable } from "@tdm/shared/db";
@@ -41,7 +41,8 @@ async function Plans({ searchParams }: Pick<PageProps<"/plans">, "searchParams">
   } catch (caught) {
     if (!isMissingTable(caught)) throw caught;
   }
-  const pending = agreements.find((agreement) => agreement.status === "pending");
+  // Only a pending agreement for a plan still offered can be continued; choosing a plan replaces any other.
+  const pending = agreements.find((agreement) => agreement.status === "pending" && getPlan(agreement.plan_id));
 
   return (
     <>
@@ -71,7 +72,7 @@ async function Plans({ searchParams }: Pick<PageProps<"/plans">, "searchParams">
         )}
       </div>
 
-      <ul className="mt-10 grid items-stretch gap-5 lg:grid-cols-3">
+      <ul className="mt-10 grid max-w-4xl items-stretch gap-5 md:grid-cols-2">
         {plans.map((plan) => (
           <li key={plan.id}>
             <PlanCard plan={plan} inProgress={pending?.plan_id === plan.id} />
@@ -91,8 +92,8 @@ function PlansLoading() {
   return (
     <div role="status" aria-label="Loading plans" className="space-y-8">
       <div className="h-14 w-72 animate-pulse rounded-2xl bg-muted" />
-      <div className="grid gap-5 lg:grid-cols-3">
-        {[0, 1, 2].map((i) => (
+      <div className="grid max-w-4xl gap-5 md:grid-cols-2">
+        {[0, 1].map((i) => (
           <div key={i} className="h-[30rem] animate-pulse rounded-3xl bg-muted" />
         ))}
       </div>

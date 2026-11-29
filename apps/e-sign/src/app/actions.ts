@@ -156,6 +156,9 @@ export async function signAgreement(_previous: SignState, formData: FormData): P
   const agreement = await getUserAgreement(id, user.id);
   if (!agreement) return { status: "error", message: "This agreement no longer exists. Choose a plan again.", errors: {} };
   if (agreement.status !== "pending") redirect(`/agreements/${agreement.id}`);
+  if (!getPlan(agreement.plan_id)) {
+    return { status: "error", message: "This plan is no longer offered. Choose one of the current plans, then sign.", errors: {} };
+  }
   // The plan changed (another tab) since this page was shown: show the new version before signing.
   if (formData.get("stamp") !== agreementStamp(agreement)) {
     return {
