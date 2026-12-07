@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState, useState } from "react";
 import { MIN_PASSWORD_LENGTH } from "@tdm/esign-core/validation";
 import { signIn, signUp, type AuthState } from "@/app/actions";
@@ -61,7 +62,14 @@ function SignInForm({ onSwitch }: { onSwitch: () => void }) {
         required
         defaultValue={state.values.identifier}
       />
-      <Field id="signin-password" name="password" label="Password" type="password" autoComplete="current-password" required />
+      <div>
+        <Field id="signin-password" name="password" label="Password" type="password" autoComplete="current-password" required />
+        <p className="mt-2 text-right text-sm">
+          <Link href="/forgot-password" className="font-medium text-primary hover:underline">
+            Forgot password?
+          </Link>
+        </p>
+      </div>
       <FormMessage message={state.message} />
       <SubmitButton pending={pending}>{pending ? "Signing in…" : "Sign in"}</SubmitButton>
       <SwitchPrompt question="New here?" action="Create an account" onClick={onSwitch} />

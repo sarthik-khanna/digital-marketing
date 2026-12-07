@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 import { PDFDocument } from "pdf-lib";
 import { buildAgreement } from "../src/agreement.ts";
-import { signedAgreementEmail } from "../src/email.ts";
+import { passwordResetEmail, signedAgreementEmail } from "../src/email.ts";
 import { contentHash, renderAgreementPdf, type SignatureRecord } from "../src/pdf.ts";
 import { TINY_PNG, agreementInput } from "./fixtures.ts";
 
@@ -74,5 +74,24 @@ describe("signedAgreementEmail", () => {
     assert.ok(email.html.includes("&lt;script&gt;"));
     assert.match(email.subject, /TDM-ES-000042/);
     assert.match(email.text, /Signed: 24 Nov 2026, 10:00 UTC/);
+  });
+});
+
+describe("passwordResetEmail", () => {
+  const link = "https://www.techdigitalmarketer.com/e-sign/reset-password?token=abc_DEF-123";
+
+  test("carries the link, the expiry and the first name", () => {
+    const email = passwordResetEmail("Asha Rao", link, 30);
+    assert.match(email.subject, /Reset your Tech Digital Marketer e-sign password/);
+    assert.ok(email.html.includes(`href="${link}"`));
+    assert.ok(email.text.includes(link));
+    assert.match(email.text, /^Hi Asha,/);
+    assert.match(email.text, /expires in 30 minutes/);
+  });
+
+  test("escapes the client's name in the HTML", () => {
+    const email = passwordResetEmail("<img src=x onerror=alert(1)> Rao", link, 30);
+    assert.ok(!email.html.includes("<img"));
+    assert.ok(email.html.includes("&lt;img"));
   });
 });

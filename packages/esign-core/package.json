@@ -19,7 +19,7 @@
     "test": "node --test \"test/*.test.ts\""
   },
   "dependencies": {
-    "@tdm/shared": "*",
+    "@tdm/shared": "workspace:*",
     "pdf-lib": "^1.17.1",
     "server-only": "^0.0.1"
   }

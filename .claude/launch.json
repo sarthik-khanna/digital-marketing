@@ -3,9 +3,15 @@
   "configurations": [
     {
       "name": "web",
-      "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev"],
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["dev:web"],
       "port": 3000
+    },
+    {
+      "name": "e-sign",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["dev:e-sign"],
+      "port": 3001
     }
   ]
 }

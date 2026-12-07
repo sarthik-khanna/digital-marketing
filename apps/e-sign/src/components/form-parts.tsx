@@ -1,25 +1,30 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { PasswordInput } from "@/components/ui/password-input";
 import { cn } from "@/lib/utils";
 
 type FieldProps = { id: string; label: string; error?: string; hint?: string } & React.ComponentProps<typeof Input>;
 
-/** Labelled input with its hint or error wired up for screen readers. */
-export function Field({ id, label, error, hint, className, ...input }: FieldProps) {
+/** Labelled input with its hint or error wired up for screen readers. Password fields get a show/hide button. */
+export function Field({ id, label, error, hint, className, type, ...input }: FieldProps) {
   const describedBy = [hint && !error ? `${id}-hint` : "", error ? `${id}-error` : ""].filter(Boolean).join(" ");
+  const control = {
+    id,
+    "aria-invalid": error ? true : undefined,
+    "aria-describedby": describedBy || undefined,
+    className: cn("h-11 rounded-xl px-3", className),
+  };
   return (
     <div>
       <Label htmlFor={id} className="mb-2">
         {label}
       </Label>
-      <Input
-        id={id}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={describedBy || undefined}
-        className={cn("h-11 rounded-xl px-3", className)}
-        {...input}
-      />
+      {type === "password" ? (
+        <PasswordInput {...control} {...input} />
+      ) : (
+        <Input type={type} {...control} {...input} />
+      )}
       {hint && !error && (
         <p id={`${id}-hint`} className="mt-1.5 text-xs text-muted-foreground">
           {hint}

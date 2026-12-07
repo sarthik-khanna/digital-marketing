@@ -59,12 +59,23 @@ export function validateSignUp(raw: Record<SignUpField, unknown>): Validated<Sig
     errors.username = "Your username can't be an email address.";
   }
   if (!emailPattern.test(email)) errors.email = "Enter a valid email address. Your signed agreement is sent there.";
-  if (password.length < MIN_PASSWORD_LENGTH) errors.password = `Use at least ${MIN_PASSWORD_LENGTH} characters.`;
-  else if (password.length > MAX_PASSWORD_LENGTH) errors.password = `Use at most ${MAX_PASSWORD_LENGTH} characters.`;
-  if (!errors.password && password !== confirm) errors.confirm = "The two passwords don't match.";
+  Object.assign(errors, newPasswordErrors(password, confirm));
 
   if (Object.keys(errors).length > 0) return { ok: false, errors };
   return { ok: true, value: { name, username, email, password } };
+}
+
+/** The password rules for sign-up and for a reset: length, and the confirmation matches. */
+export function newPasswordErrors(password: string, confirm: string): Partial<Record<"password" | "confirm", string>> {
+  if (password.length < MIN_PASSWORD_LENGTH) return { password: `Use at least ${MIN_PASSWORD_LENGTH} characters.` };
+  if (password.length > MAX_PASSWORD_LENGTH) return { password: `Use at most ${MAX_PASSWORD_LENGTH} characters.` };
+  if (password !== confirm) return { confirm: "The two passwords don't match." };
+  return {};
+}
+
+/** Reset tokens are 32 random bytes as base64url (43 characters); anything else is not one of ours. */
+export function isResetToken(value: unknown): value is string {
+  return typeof value === "string" && /^[A-Za-z0-9_-]{43}$/.test(value);
 }
 
 const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];

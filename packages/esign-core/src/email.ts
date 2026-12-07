@@ -59,3 +59,35 @@ export function signedAgreementEmail(doc: AgreementDocument, signerName: string,
 
   return { subject, html, text };
 }
+
+/** The "set a new password" email. `link` carries the one-time token. */
+export function passwordResetEmail(name: string, link: string, minutes: number) {
+  const greeting = `Hi ${name.split(" ")[0]},`;
+  const subject = `Reset your ${provider.name} e-sign password`;
+  const intro = "Someone asked to reset the password for your e-sign account. Use the button below to choose a new one.";
+  const expiry = `The link works once and expires in ${minutes} minutes. If you didn't ask for this, ignore this email: your password stays the same.`;
+
+  const html = `<!doctype html>
+<html><body style="margin:0;background:#f4f5fb;font-family:Arial,Helvetica,sans-serif;color:#0b1236;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f5fb;padding:32px 12px;">
+    <tr><td align="center">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:16px;padding:32px;">
+        <tr><td>
+          <p style="margin:0;font-size:14px;color:#6b7186;">${escape(provider.name)}</p>
+          <h1 style="margin:8px 0 0;font-size:22px;">Reset your password</h1>
+          <p style="margin:20px 0 0;font-size:15px;line-height:1.6;">${escape(greeting)}<br>${escape(intro)}</p>
+          <p style="margin:24px 0 0;">
+            <a href="${escape(link)}" style="display:inline-block;background:#0048f8;color:#ffffff;text-decoration:none;font-weight:bold;font-size:15px;padding:12px 24px;border-radius:999px;">Set a new password</a>
+          </p>
+          <p style="margin:24px 0 0;font-size:14px;line-height:1.6;">${escape(expiry)}</p>
+          <p style="margin:16px 0 0;font-size:12px;line-height:1.6;color:#8a90a6;word-break:break-all;">Button not working? Paste this link into your browser:<br>${escape(link)}</p>
+        </td></tr>
+      </table>
+    </td></tr>
+  </table>
+</body></html>`;
+
+  const text = [greeting, intro, "", `Set a new password: ${link}`, "", expiry].join("\n");
+
+  return { subject, html, text };
+}

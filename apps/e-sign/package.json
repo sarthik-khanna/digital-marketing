@@ -11,8 +11,8 @@
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
-    "@tdm/esign-core": "*",
-    "@tdm/shared": "*",
+    "@tdm/esign-core": "workspace:*",
+    "@tdm/shared": "workspace:*",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.0",
     "lucide-react": "^1.59.0",

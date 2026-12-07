@@ -49,6 +49,74 @@ export async function findLoginUser(identifier: string): Promise<{ id: string; p
   return (rows[0] as { id: string; password_hash: string } | undefined) ?? null;
 }
 
+/* ---------- Password resets ---------- */
+
+export const RESET_MINUTES = 30;
+
+/**
+ * Stores a reset token (its hash only) for the account matching this email or
+ * username, replacing any earlier one. Null when there is no such account, or
+ * when a link went out less than a minute ago (so the form can't flood an inbox).
+ */
+export async function createPasswordReset(
+  identifier: string,
+  tokenHash: string,
+): Promise<{ name: string; email: string } | null> {
+  const sql = db();
+  const [user] = (await sql`
+    select u.id::text, u.name, u.email,
+      exists (
+        select 1 from esign_password_resets r
+        where r.user_id = u.id and r.expires_at > now() + make_interval(mins => ${RESET_MINUTES - 1})
+      ) as recent
+    from esign_users u
+    where u.email = ${identifier} or u.username = ${identifier}
+    limit 1
+  `) as { id: string; name: string; email: string; recent: boolean }[];
+  if (!user || user.recent) return null;
+
+  await sql.transaction((tx) => [
+    tx`delete from esign_password_resets where user_id = ${user.id}`,
+    tx`
+      insert into esign_password_resets (token_hash, user_id, expires_at)
+      values (${tokenHash}, ${user.id}, now() + make_interval(mins => ${RESET_MINUTES}))
+    `,
+  ]);
+  return { name: user.name, email: user.email };
+}
+
+/** Whether a reset token is unused and unexpired, so the page can say so before the form. */
+export async function isResetTokenValid(tokenHash: string): Promise<boolean> {
+  const rows = await db()`
+    select 1 from esign_password_resets
+    where token_hash = ${tokenHash} and used_at is null and expires_at > now()
+  `;
+  return rows.length > 0;
+}
+
+/**
+ * Uses up the token, sets the new password and signs the account out
+ * everywhere, in one statement. Returns the account's id, or null when the
+ * token is invalid, used or expired.
+ */
+export async function resetPassword(tokenHash: string, passwordHash: string): Promise<string | null> {
+  const rows = await db()`
+    with consumed as (
+      update esign_password_resets set used_at = now()
+      where token_hash = ${tokenHash} and used_at is null and expires_at > now()
+      returning user_id
+    ), updated as (
+      update esign_users set password_hash = ${passwordHash}
+      from consumed where esign_users.id = consumed.user_id
+      returning esign_users.id
+    ), signed_out as (
+      delete from esign_sessions using updated where esign_sessions.user_id = updated.id
+    )
+    select id::text from updated
+  `;
+  return (rows[0]?.id as string | undefined) ?? null;
+}
+
 /* ---------- Agreements: the client's side ---------- */
 
 /**

@@ -2,14 +2,26 @@
 
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { agreementDocument, agreementStamp } from "@tdm/esign-core/agreement";
+import { agreementDocument, agreementStamp, provider } from "@tdm/esign-core/agreement";
 import { deliverSignedCopy } from "@tdm/esign-core/deliver";
 import { contentHash, renderAgreementPdf } from "@tdm/esign-core/pdf";
+import { passwordResetEmail } from "@tdm/esign-core/email";
 import { getPlan } from "@tdm/esign-core/plans";
-import { createUser, findLoginUser, getUserAgreement, markSigned, startAgreement } from "@tdm/esign-core/store";
+import {
+  RESET_MINUTES,
+  createPasswordReset,
+  createUser,
+  findLoginUser,
+  getUserAgreement,
+  markSigned,
+  resetPassword as resetPasswordWithToken,
+  startAgreement,
+} from "@tdm/esign-core/store";
 import {
   MAX_PASSWORD_LENGTH,
   cleanText,
+  isResetToken,
+  newPasswordErrors,
   normaliseEmail,
   normaliseUsername,
   parseSignature,
@@ -18,7 +30,9 @@ import {
   type SignUpField,
 } from "@tdm/esign-core/validation";
 import { isMissingTable } from "@tdm/shared/db";
-import { hashPassword, verifyPassword } from "@tdm/shared/password";
+import { emailConfigured, sendEmail } from "@tdm/shared/email";
+import { createToken, hashPassword, hashToken, verifyPassword } from "@tdm/shared/password";
+import { absoluteUrl } from "@/lib/origin";
 import { createSession, destroySession, requireUser } from "@/lib/session";
 
 export type AuthField = SignUpField | "identifier";
@@ -58,7 +72,7 @@ export async function signUp(_previous: AuthState, formData: FormData): Promise<
       return {
         status: "error",
         message: "",
-        errors: { email: "An account with this email already exists. Sign in instead." },
+        errors: { email: "An account with this email already exists. Sign in, or use “Forgot password?” to reset it." },
         values,
       };
     }
@@ -98,6 +112,73 @@ export async function signIn(_previous: AuthState, formData: FormData): Promise<
 export async function signOut() {
   await destroySession();
   redirect("/");
+}
+
+export type ResetRequestState = {
+  status: "idle" | "sent" | "error";
+  message: string;
+  values: { identifier?: string };
+};
+
+/**
+ * "Forgot password": emails a one-time link to the account's registered address.
+ * The reply is the same whether or not the account exists, so the form can't be
+ * used to find out who has an account.
+ */
+export async function requestPasswordReset(_previous: ResetRequestState, formData: FormData): Promise<ResetRequestState> {
+  const identifier = normaliseUsername(formData.get("identifier"));
+  const values = { identifier };
+  if (!identifier) return { status: "error", message: "Enter the email or username you signed up with.", values };
+  if (!emailConfigured()) {
+    console.error("E-sign password reset requested, but RESEND_API_KEY or RESEND_FROM_EMAIL is not set");
+    return { status: "error", message: unavailable, values };
+  }
+
+  try {
+    const token = createToken();
+    const user = await createPasswordReset(identifier, hashToken(token));
+    if (user) {
+      const link = await absoluteUrl(`/reset-password?token=${token}`);
+      await sendEmail({ to: user.email, replyTo: provider.email || undefined, ...passwordResetEmail(user.name, link, RESET_MINUTES) });
+    }
+  } catch (error) {
+    console.error("E-sign password reset request failed", error);
+    return { status: "error", message: "We couldn't send the email right now. Try again shortly.", values };
+  }
+
+  return {
+    status: "sent",
+    message: `If an account matches, we've emailed a link to set a new password. It expires in ${RESET_MINUTES} minutes. Check your spam folder if it doesn't arrive.`,
+    values,
+  };
+}
+
+export type ResetPasswordState = {
+  status: "idle" | "error";
+  message: string;
+  errors: Partial<Record<"password" | "confirm", string>>;
+};
+
+/** Sets the new password from an emailed link, signs out every other session and signs in here. */
+export async function resetPassword(_previous: ResetPasswordState, formData: FormData): Promise<ResetPasswordState> {
+  const token = formData.get("token");
+  const password = String(formData.get("password") ?? "");
+  const confirm = String(formData.get("confirm") ?? "");
+  const expired = "This link has expired or was already used. Request a new one.";
+  if (!isResetToken(token)) return { status: "error", message: expired, errors: {} };
+
+  const errors = newPasswordErrors(password, confirm);
+  if (Object.keys(errors).length > 0) return { status: "error", message: "", errors };
+
+  try {
+    const userId = await resetPasswordWithToken(hashToken(token), await hashPassword(password));
+    if (!userId) return { status: "error", message: expired, errors: {} };
+    await createSession(userId);
+  } catch (error) {
+    console.error("E-sign password reset failed", error);
+    return { status: "error", message: "We couldn't update your password right now. Try again shortly.", errors: {} };
+  }
+  redirect("/plans?reset=1");
 }
 
 /** Starts (or switches) the client's pending agreement, then shows it for signing. */

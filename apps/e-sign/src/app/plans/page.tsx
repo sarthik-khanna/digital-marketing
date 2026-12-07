@@ -33,7 +33,7 @@ export default function PlansPage({ searchParams }: PageProps<"/plans">) {
 
 async function Plans({ searchParams }: Pick<PageProps<"/plans">, "searchParams">) {
   const user = await requireUser();
-  const { error } = await searchParams;
+  const { error, reset } = await searchParams;
 
   let agreements: Agreement[] = [];
   try {
@@ -57,6 +57,9 @@ async function Plans({ searchParams }: Pick<PageProps<"/plans">, "searchParams">
       </header>
 
       <div className="mt-6 space-y-3 empty:hidden">
+        {reset === "1" && (
+          <Notice tone="ok">Your password has been changed and you&apos;re signed in. Any other devices were signed out.</Notice>
+        )}
         {typeof error === "string" && errors[error] && <Notice tone="error">{errors[error]}</Notice>}
         {pending && (
           <Notice tone="info">

@@ -1,6 +1,13 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
-import { MAX_SIGNATURE_BYTES, parseSignature, validateSignUp } from "../src/validation.ts";
+import { randomBytes } from "node:crypto";
+import {
+  MAX_SIGNATURE_BYTES,
+  isResetToken,
+  newPasswordErrors,
+  parseSignature,
+  validateSignUp,
+} from "../src/validation.ts";
 import { TINY_PNG, TINY_PNG_DATA_URL } from "./fixtures.ts";
 
 const valid = {
@@ -102,4 +109,37 @@ describe("parseSignature", () => {
     const result = parseSignature(`data:image/png;base64,${Buffer.from(bomb).toString("base64")}`);
     assert.match(!result.ok ? result.error : "", /too large/);
   });
+});
+
+describe("newPasswordErrors", () => {
+  test("accepts a long enough password that matches its confirmation", () => {
+    assert.deepEqual(newPasswordErrors("correct horse battery", "correct horse battery"), {});
+  });
+
+  test("rejects a password shorter than 10 characters", () => {
+    assert.match(newPasswordErrors("short", "short").password ?? "", /at least 10/);
+  });
+
+  test("rejects a password longer than 200 characters", () => {
+    const long = "a".repeat(201);
+    assert.match(newPasswordErrors(long, long).password ?? "", /at most 200/);
+  });
+
+  test("rejects a confirmation that doesn't match", () => {
+    assert.deepEqual(newPasswordErrors("correct horse battery", "correct horse batterY"), {
+      confirm: "The two passwords don't match.",
+    });
+  });
+});
+
+describe("isResetToken", () => {
+  test("accepts a token in the form createToken makes", () => {
+    assert.equal(isResetToken(randomBytes(32).toString("base64url")), true);
+  });
+
+  for (const value of [undefined, null, "", "abc", "a".repeat(42), "a".repeat(44), `${"a".repeat(42)}=`, ["x"]]) {
+    test(`rejects ${JSON.stringify(value) ?? "undefined"}`, () => {
+      assert.equal(isResetToken(value), false);
+    });
+  }
 });
