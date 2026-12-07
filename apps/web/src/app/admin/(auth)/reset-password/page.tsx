@@ -1,3 +1,4 @@
+import { KeyRoundIcon } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -8,7 +9,7 @@ export const metadata: Metadata = { title: "Reset password" };
 
 export default function ResetPasswordPage({ searchParams }: PageProps<"/admin/reset-password">) {
   return (
-    <AuthCard title="Set a new password" description="Use at least 10 characters.">
+    <AuthCard icon={KeyRoundIcon} title="Set a new *password*" description="Use at least 10 characters.">
       <Suspense>
         <Reset searchParams={searchParams} />
       </Suspense>

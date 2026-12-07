@@ -10,7 +10,7 @@ import {
   type ResetPasswordState,
   type ResetRequestState,
 } from "@/app/actions";
-import { Field, FormMessage, Notice, SubmitButton } from "@/components/form-parts";
+import { Field, FormMessage, Notice, SubmitButton, formLinkClass } from "@/components/form-parts";
 
 const requestInitial: ResetRequestState = { status: "idle", message: "", values: {} };
 const resetInitial: ResetPasswordState = { status: "idle", message: "", errors: {} };
@@ -19,7 +19,7 @@ function BackToSignIn() {
   return (
     <p className="text-center text-sm text-muted-foreground">
       Remembered it?{" "}
-      <Link href="/" className="font-medium text-primary hover:underline">
+      <Link href="/" className={formLinkClass}>
         Back to sign in
       </Link>
     </p>

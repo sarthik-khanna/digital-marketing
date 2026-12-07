@@ -27,6 +27,14 @@ const nextConfig: NextConfig = {
       ],
     },
   },
+  async redirects() {
+    return [
+      // The app lives under /e-sign, so its bare origin (localhost:3001/ in dev, the
+      // project's own vercel.app address) would 404. Send it to the sign-in page.
+      // In production the website owns "/", so this never shadows the home page.
+      { source: "/", destination: "/e-sign", basePath: false, permanent: false },
+    ];
+  },
   async headers() {
     return [
       {

@@ -73,7 +73,7 @@ export function SignForm({
       </div>
 
       <FormMessage message={state.message} />
-      <SubmitButton pending={pending} className="gap-2">
+      <SubmitButton pending={pending} withArrow={false}>
         <PenLineIcon aria-hidden="true" />
         {pending ? "Signing…" : "Sign agreement"}
       </SubmitButton>

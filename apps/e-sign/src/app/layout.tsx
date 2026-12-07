@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Instrument_Serif, Outfit } from "next/font/google";
 import { provider } from "@tdm/esign-core/agreement";
-import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 import "./globals.css";
 
 // Same fonts as the website (src/app/layout.tsx at the repo root).
@@ -31,11 +30,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         >
           Skip to content
         </a>
-        <SiteHeader />
-        <main id="main" className="flex-1">
-          {children}
-        </main>
-        <SiteFooter />
+        {/* Each route group adds its frame: (account) the header and footer, (auth) the split sign-in layout. */}
+        {children}
       </body>
     </html>
   );

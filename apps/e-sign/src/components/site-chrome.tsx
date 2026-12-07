@@ -60,6 +60,19 @@ async function Account() {
   );
 }
 
+/** Header, main and footer: the frame for the account pages and the 404 page. */
+export function SiteFrame({ children }: { children: React.ReactNode }) {
+  return (
+    <>
+      <SiteHeader />
+      <main id="main" className="flex-1">
+        {children}
+      </main>
+      <SiteFooter />
+    </>
+  );
+}
+
 export function SiteFooter() {
   return (
     <footer className="border-t bg-card">

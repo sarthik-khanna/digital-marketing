@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { AuthCard } from "@/components/auth-card";
+import { AuthHeading } from "@/components/auth-heading";
 import { ForgotPasswordForm } from "@/components/password-reset-forms";
 
 export const metadata: Metadata = { title: "Forgot your password?" };
@@ -7,11 +7,12 @@ export const metadata: Metadata = { title: "Forgot your password?" };
 /** /e-sign/forgot-password: asks for the account, then emails a link to set a new password. */
 export default function ForgotPasswordPage() {
   return (
-    <AuthCard
-      title="Forgot your password?"
-      description="Enter the email or username you signed up with and we'll email you a link to set a new one."
-    >
+    <>
+      <AuthHeading
+        title="Forgot your password?"
+        description="Enter the email or username you signed up with and we'll email you a link to set a new one."
+      />
       <ForgotPasswordForm />
-    </AuthCard>
+    </>
   );
 }

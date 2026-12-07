@@ -1,107 +1,136 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { MIN_PASSWORD_LENGTH } from "@tdm/esign-core/validation";
 import { signIn, signUp, type AuthState } from "@/app/actions";
-import { Field, FormMessage, SubmitButton } from "@/components/form-parts";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { AuthHeading } from "@/components/auth-heading";
+import { Field, FormMessage, SubmitButton, formLinkClass } from "@/components/form-parts";
 
-type Tab = "sign-in" | "sign-up";
+type Mode = "sign-in" | "sign-up";
 
 const initialState: AuthState = { status: "idle", message: "", errors: {}, values: {} };
 
-/** The two ways in: sign in (existing clients) or sign up (new clients). */
+/**
+ * The two ways in: sign in (existing clients) or sign up (new clients).
+ * One form shows at a time; the link under it switches, and focus moves to the new heading.
+ */
 export function AuthPanel() {
-  const [tab, setTab] = useState<Tab>("sign-in");
+  const [mode, setMode] = useState<Mode>("sign-in");
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const switched = useRef(false);
+
+  useEffect(() => {
+    if (switched.current) headingRef.current?.focus();
+  }, [mode]);
+
+  const switchTo = (next: Mode) => {
+    switched.current = true;
+    setMode(next);
+  };
 
   return (
-    <Tabs value={tab} onValueChange={(value) => setTab(value as Tab)} className="gap-6">
-      <TabsList className="grid h-12! w-full grid-cols-2 rounded-full p-1">
-        <TabsTrigger value="sign-in" className="h-full rounded-full text-sm">
-          Sign in
-        </TabsTrigger>
-        <TabsTrigger value="sign-up" className="h-full rounded-full text-sm">
-          Sign up
-        </TabsTrigger>
-      </TabsList>
-      <TabsContent value="sign-in">
-        <SignInForm onSwitch={() => setTab("sign-up")} />
-      </TabsContent>
-      <TabsContent value="sign-up">
-        <SignUpForm onSwitch={() => setTab("sign-in")} />
-      </TabsContent>
-    </Tabs>
+    <div key={mode} className="motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2 motion-safe:duration-300">
+      {mode === "sign-in" ? (
+        <SignInForm headingRef={headingRef} onSwitch={() => switchTo("sign-up")} />
+      ) : (
+        <SignUpForm headingRef={headingRef} onSwitch={() => switchTo("sign-in")} />
+      )}
+    </div>
   );
+}
+
+interface FormProps {
+  headingRef: React.Ref<HTMLHeadingElement>;
+  onSwitch: () => void;
 }
 
 function SwitchPrompt({ question, action, onClick }: { question: string; action: string; onClick: () => void }) {
   return (
-    <p className="text-center text-sm text-muted-foreground">
+    <p className="mt-6 text-center text-sm text-muted-foreground">
       {question}{" "}
-      <button type="button" onClick={onClick} className="font-medium text-primary hover:underline">
+      <button type="button" onClick={onClick} className={`${formLinkClass} font-semibold`}>
         {action}
       </button>
     </p>
   );
 }
 
-function SignInForm({ onSwitch }: { onSwitch: () => void }) {
+function SignInForm({ headingRef, onSwitch }: FormProps) {
   const [state, action, pending] = useActionState(signIn, initialState);
   return (
-    <form action={action} className="space-y-5" aria-busy={pending}>
-      <div>
-        <h2 className="text-xl font-semibold">Welcome back</h2>
-        <p className="mt-1 text-sm text-muted-foreground">Sign in to choose a plan or see your agreements.</p>
-      </div>
-      <Field
-        id="signin-identifier"
-        name="identifier"
-        label="Email or username"
-        autoComplete="username"
-        required
-        defaultValue={state.values.identifier}
-      />
-      <div>
-        <Field id="signin-password" name="password" label="Password" type="password" autoComplete="current-password" required />
-        <p className="mt-2 text-right text-sm">
-          <Link href="/forgot-password" className="font-medium text-primary hover:underline">
-            Forgot password?
-          </Link>
-        </p>
-      </div>
-      <FormMessage message={state.message} />
-      <SubmitButton pending={pending}>{pending ? "Signing in…" : "Sign in"}</SubmitButton>
-      <SwitchPrompt question="New here?" action="Create an account" onClick={onSwitch} />
-    </form>
+    <>
+      <AuthHeading ref={headingRef} title="Sign in" description="Welcome back! Sign in to choose a plan or see your agreements." />
+      <form action={action} className="space-y-5" aria-busy={pending}>
+        <Field
+          id="signin-identifier"
+          name="identifier"
+          label="Email or username"
+          autoComplete="username"
+          autoCapitalize="none"
+          spellCheck={false}
+          required
+          defaultValue={state.values.identifier}
+          placeholder="you@company.com"
+        />
+        <Field
+          id="signin-password"
+          name="password"
+          label="Password"
+          type="password"
+          autoComplete="current-password"
+          required
+          placeholder="Your password"
+          aside={
+            <Link href="/forgot-password" className={`${formLinkClass} text-xs`}>
+              Forgot password?
+            </Link>
+          }
+        />
+        <FormMessage message={state.message} />
+        <SubmitButton pending={pending}>{pending ? "Signing in…" : "Sign in"}</SubmitButton>
+      </form>
+      <SwitchPrompt question="Don't have an account?" action="Sign up" onClick={onSwitch} />
+    </>
   );
 }
 
-function SignUpForm({ onSwitch }: { onSwitch: () => void }) {
+function SignUpForm({ headingRef, onSwitch }: FormProps) {
   const [state, action, pending] = useActionState(signUp, initialState);
   const { errors, values } = state;
   return (
-    <form action={action} className="space-y-4" aria-busy={pending} noValidate>
-      <div>
-        <h2 className="text-xl font-semibold">Create your account</h2>
-        <p className="mt-1 text-sm text-muted-foreground">Your signed agreement is emailed to the address you give here.</p>
-      </div>
-      <Field id="signup-name" name="name" label="Full name" autoComplete="name" required maxLength={100} defaultValue={values.name} error={errors.name} />
-      <Field
-        id="signup-username"
-        name="username"
-        label="Username"
-        autoComplete="username"
-        autoCapitalize="none"
-        spellCheck={false}
-        required
-        maxLength={30}
-        defaultValue={values.username}
-        error={errors.username}
-        hint="3-30 characters, no spaces."
+    <>
+      <AuthHeading
+        ref={headingRef}
+        title="Create an account"
+        description="Your signed agreement is emailed to the address you give here."
       />
-      <Field id="signup-email" name="email" label="Email" type="email" autoComplete="email" required defaultValue={values.email} error={errors.email} />
-      <div className="grid gap-4 sm:grid-cols-2">
+      <form action={action} className="space-y-4" aria-busy={pending} noValidate>
+        <Field id="signup-name" name="name" label="Full name" autoComplete="name" required maxLength={100} defaultValue={values.name} error={errors.name} />
+        <Field
+          id="signup-username"
+          name="username"
+          label="Username"
+          autoComplete="username"
+          autoCapitalize="none"
+          spellCheck={false}
+          required
+          maxLength={30}
+          defaultValue={values.username}
+          error={errors.username}
+          hint="3-30 characters, no spaces."
+        />
+        <Field
+          id="signup-email"
+          name="email"
+          label="Email address"
+          type="email"
+          autoComplete="email"
+          required
+          defaultValue={values.email}
+          error={errors.email}
+          placeholder="you@company.com"
+        />
         <Field
           id="signup-password"
           name="password"
@@ -122,10 +151,10 @@ function SignUpForm({ onSwitch }: { onSwitch: () => void }) {
           required
           error={errors.confirm}
         />
-      </div>
-      <FormMessage message={state.message} />
-      <SubmitButton pending={pending}>{pending ? "Creating account…" : "Create account"}</SubmitButton>
+        <FormMessage message={state.message} />
+        <SubmitButton pending={pending}>{pending ? "Creating account…" : "Create account"}</SubmitButton>
+      </form>
       <SwitchPrompt question="Already have an account?" action="Sign in" onClick={onSwitch} />
-    </form>
+    </>
   );
 }
