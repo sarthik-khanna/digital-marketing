@@ -17,13 +17,8 @@ const unsplash = (id: string) =>
   `https://images.unsplash.com/photo-${id}?auto=format&w=1600&q=80`;
 
 export const photos = {
-  // Project asset: the marketer cut out of the scene (transparent), not a stock photo.
-  heroCharacter: {
-    src: "/images/hero-marketer-cutout.webp",
-    alt: "Illustrated digital marketer smiling at his laptop with a coffee mug",
-    width: 975,
-    height: 865,
-  },
+  /** Behind the home hero, tinted navy and blue. Decorative, so no alt text. */
+  heroCity: { src: unsplash("1590716209211-ea74d5f63573"), alt: "" },
   introTeam: {
     src: unsplash("1600880292203-757bb62b4baf"),
     alt: "Two colleagues celebrating a result at their desks",

@@ -87,6 +87,7 @@ export const Navbar = ({ children }: NavbarProps) => {
   return (
     <>
       <div
+        data-navbar="anchored"
         className={cn(
           "absolute inset-x-0 top-3 z-40 w-full",
           // Service pages open with a 2.25rem announcement bar (#service-announcement); sit below it.
@@ -94,10 +95,10 @@ export const Navbar = ({ children }: NavbarProps) => {
           floating && "invisible",
         )}
       >
-        {/* Frosted mask keeping the bar legible over the hero artwork. */}
+        {/* Frosted mask keeping the bar legible over the hero artwork. The home hero is dark, so the bar turns light there instead (`on-hero:`, globals.css). */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 -top-3 -z-10 h-32 bg-gradient-to-b from-background via-background/75 to-transparent backdrop-blur-md [mask-image:linear-gradient(to_bottom,black_45%,transparent)]"
+          className="pointer-events-none absolute inset-x-0 -top-3 -z-10 h-32 bg-gradient-to-b from-background via-background/75 to-transparent backdrop-blur-md [mask-image:linear-gradient(to_bottom,black_45%,transparent)] on-hero:hidden"
         />
         {withVisible(children, false)}
       </div>
@@ -153,7 +154,7 @@ export const NavItems = ({
           onClick={onItemClick}
           aria-current={activeLink === item.link ? "page" : undefined}
           className={cn(
-            "relative rounded-full px-3 py-2 transition-colors hover:bg-secondary hover:text-foreground",
+            "relative rounded-full px-3 py-2 transition-colors hover:bg-secondary hover:text-foreground on-hero:text-ink-foreground/85 on-hero:hover:bg-ink-foreground/15 on-hero:hover:text-ink-foreground",
             activeLink === item.link
               ? "bg-secondary text-primary"
               : "text-muted-foreground",
@@ -249,7 +250,7 @@ export const MobileNavToggle = ({
       onClick={onClick}
       aria-label={isOpen ? "Close menu" : "Open menu"}
       aria-expanded={isOpen}
-      className="cursor-pointer rounded-md p-1 text-foreground"
+      className="cursor-pointer rounded-md p-1 text-foreground on-hero:text-ink-foreground"
     >
       {isOpen ? <IconX /> : <IconMenu2 />}
     </button>
@@ -261,7 +262,7 @@ export const NavbarLogo = ({
   logo,
 }: {
   name: string;
-  logo: { src: string; width: number; height: number };
+  logo: { src: string; lightSrc: string; width: number; height: number };
 }) => {
   return (
     <Link
@@ -275,7 +276,15 @@ export const NavbarLogo = ({
         width={logo.width}
         height={logo.height}
         preload
-        className="h-10 w-auto"
+        className="h-10 w-auto on-hero:hidden"
+      />
+      {/* White lettering for the navy hero. Lazy, so pages that hide it never fetch it. */}
+      <Image
+        src={logo.lightSrc}
+        alt=""
+        width={logo.width}
+        height={logo.height}
+        className="hidden h-10 w-auto on-hero:block"
       />
     </Link>
   );

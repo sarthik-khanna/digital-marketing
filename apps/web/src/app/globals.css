@@ -7,6 +7,9 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* The menu bar while it sits on the navy home hero (not the floating pill, nor any other page). */
+@custom-variant on-hero (&:is(body:has(#home-hero) [data-navbar="anchored"] *));
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);

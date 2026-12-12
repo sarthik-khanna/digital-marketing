@@ -17,7 +17,7 @@ export const site = {
    */
   url: "https://www.techdigitalmarketer.com",
   /** Wordmark shown in the navbar. The favicon lives in src/app (icon.png, apple-icon.png, favicon.ico). */
-  logo: { src: "/brand/tdm-logo.png", width: 238, height: 160 },
+  logo: { src: "/brand/tdm-logo.png", lightSrc: "/brand/tdm-logo-light.png", width: 238, height: 160 },
   // TODO: real address. Empty values are hidden on the site.
   email: "seo@techdigitalmarketer.com" as string,
   /**

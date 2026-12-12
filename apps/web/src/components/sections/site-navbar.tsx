@@ -42,6 +42,7 @@ export function SiteNavbar() {
                 variant="dark"
                 aria-label="Request a call back"
                 title="Request a call back"
+                className="on-hero:bg-transparent on-hero:text-ink-foreground on-hero:shadow-[inset_0_0_0_1px_var(--ink-foreground)] on-hero:hover:bg-ink-foreground/15"
                 onClick={() => openCallback()}
               >
                 <span className="flex items-center gap-1.5">
@@ -53,7 +54,12 @@ export function SiteNavbar() {
                 </span>
               </NavbarButton>
             )}
-            <NavbarButton as={Link} href={site.cta.link} variant="primary">
+            <NavbarButton
+              as={Link}
+              href={site.cta.link}
+              variant="primary"
+              className="on-hero:bg-card on-hero:text-primary"
+            >
               {site.cta.name}
             </NavbarButton>
           </div>
